@@ -13,12 +13,12 @@ import io.jsonwebtoken.security.Keys;
 @Component
 public class JwtUtil {
 
-    private final String SECRET_KEY = "${security.secret-key}";
-    private final Key key = Keys.hmacShaKeyFor(SECRET_KEY.getBytes());
+    private final Key key;
     private final long expirationTime;
 
-    public JwtUtil(@Value("${security.expiration-time}") Long expirationTime) {
+    public JwtUtil(@Value("${security.expiration-time}") Long expirationTime, @Value("${security.secret-key}") String secretKey) {
         this.expirationTime = expirationTime;
+        this.key = Keys.hmacShaKeyFor(secretKey.getBytes());
     }
 
     public String generateToken(Long userId, String email, String userType, String sessionId) {

@@ -88,7 +88,7 @@ public class AuthService {
         String sessionId = userLoginStorage.getSessionId();
 
         Users user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));    
 
         String token = jwtUtil.generateToken(userId, user.getEmail(), user.getUserType(), sessionId);
 

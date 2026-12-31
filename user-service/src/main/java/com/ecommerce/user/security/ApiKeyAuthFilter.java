@@ -33,7 +33,7 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
 
     private boolean shouldFilter(HttpServletRequest request) {
         String path = request.getServletPath();
-        return path.startsWith("/api/auth/login") || path.startsWith("/api/users/register");
+        return path.startsWith("/api/auth/login") || path.startsWith("/api/users/register") || path.startsWith("/api/auth/refresh");
     }
 
     @Override

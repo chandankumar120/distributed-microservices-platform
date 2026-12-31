@@ -30,7 +30,6 @@ public class UserLoginStorage {
         this.refreshToken = refreshToken;
     }
 
-    @Column(columnDefinition = "TIMESTAMP")
     private String expiration;
 
     public String getExpiration() {

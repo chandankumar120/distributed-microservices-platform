@@ -42,7 +42,7 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public Map<String, Object> refreshToken(@RequestBody String refreshToken) {
-        return authService.refreshToken(refreshToken);
+    public Map<String, Object> refreshToken(@RequestBody Map<String, String> refreshToken) {
+        return authService.refreshToken(refreshToken.get("refreshToken"));
     }
 }
