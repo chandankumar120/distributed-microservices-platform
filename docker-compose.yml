@@ -1,0 +1,64 @@
+services:
+  product:
+    build: ./product-service
+    image: product-service:1.0.0
+    ports:
+      - "8081:8081"
+    environment:
+      - DB_HOST=host.docker.internal
+      - ORDER_SERVICE_URL=http://cart-service:8080/api/orders
+      - USER_SERVICE_URL=http://user-service:8082/api/user
+      - CART_SERVICE_URL=http://cart-service:8083/api/cart
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - micro-net
+
+  cart:
+    build: ./cart-service
+    image: cart-service:1.0.0
+    ports:
+      - "8083:8083"
+    environment:
+      - DB_HOST=host.docker.internal
+      - ORDER_SERVICE_URL=http://cart-service:8080/api/orders
+      - PRODUCT_SERVICE_URL=http://product-service:8081/api/products
+      - USER_SERVICE_URL=http://user-service:8082/api/user
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - micro-net
+
+  user:
+    build: ./user-service
+    image: user-service:1.0.0
+    ports:
+      - "8082:8082"
+    environment:
+      - DB_HOST=host.docker.internal
+      - ORDER_SERVICE_URL=http://cart-service:8080/api/orders
+      - PRODUCT_SERVICE_URL=http://product-service:8081/api/products
+      - CART_SERVICE_URL=http://cart-service:8083/api/cart
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - micro-net
+
+  order-service:
+    build: ./order-service
+    image: order-service:1.0.0
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=host.docker.internal
+      - PRODUCT_SERVICE_URL=http://product-service:8081/api/products
+      - USER_SERVICE_URL=http://user-service:8082/api/user
+      - CART_SERVICE_URL=http://cart-service:8083/api/cart
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - micro-net
+
+networks:
+  micro-net:
+    driver: bridge
