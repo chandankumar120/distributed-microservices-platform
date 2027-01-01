@@ -1,22 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  jakarta.persistence.CascadeType
- *  jakarta.persistence.Column
- *  jakarta.persistence.Entity
- *  jakarta.persistence.GeneratedValue
- *  jakarta.persistence.GenerationType
- *  jakarta.persistence.Id
- *  jakarta.persistence.MapKey
- *  jakarta.persistence.OneToMany
- *  jakarta.persistence.PrePersist
- *  jakarta.persistence.PreUpdate
- *  jakarta.persistence.Table
- */
-package com.example.product.model;
+package com.ecommerce.product.model;
 
-import com.example.product.model.CategoryDescription;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -33,22 +16,27 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Entity
-@Table(name="categories")
-public class Categories {
+@Table(name = "categories")
+public class Category {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(nullable=false)
+
+    @Column(nullable = false)
     private Long parentId = 0L;
-    @Column(nullable=false)
-    private Character status = Character.valueOf('A');
-    @Column(nullable=false, updatable=false)
+
+    @Column(nullable = false, length = 1)
+    private String status = "A";
+
+    @Column(nullable = false, updatable = false)
     private Long createdAt;
-    @Column(nullable=false)
+
+    @Column(nullable = false)
     private Long updatedAt;
-    @OneToMany(mappedBy="category", cascade={CascadeType.ALL}, orphanRemoval=true)
-    @MapKey(name="langCode")
-    private Map<String, CategoryDescription> categoryDescription = new HashMap<String, CategoryDescription>();
+
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true)
+    @MapKey(name = "langCode")
+    private Map<String, CategoryDescription> categoryDescription = new HashMap<>();
 
     @PrePersist
     protected void onCreate() {
@@ -70,9 +58,9 @@ public class Categories {
         this.categoryDescription.clear();
         if (categoryDescription != null) {
             categoryDescription.forEach((lang, desc) -> {
-                desc.setLangCode((String)lang);
+                desc.setLangCode(lang);
                 desc.setCategory(this);
-                this.categoryDescription.put((String)lang, (CategoryDescription)desc);
+                this.categoryDescription.put(lang, desc);
             });
         }
     }
@@ -85,11 +73,11 @@ public class Categories {
         this.id = id;
     }
 
-    public Character getStatus() {
+    public String getStatus() {
         return this.status;
     }
 
-    public void setStatus(Character status) {
+    public void setStatus(String status) {
         this.status = status;
     }
 
@@ -109,4 +97,3 @@ public class Categories {
         this.updatedAt = updatedAt;
     }
 }
-

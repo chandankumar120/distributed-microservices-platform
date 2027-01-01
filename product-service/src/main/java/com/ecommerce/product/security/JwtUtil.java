@@ -7,7 +7,7 @@
  *  io.jsonwebtoken.security.Keys
  *  org.springframework.stereotype.Component
  */
-package com.example.product.security;
+package com.ecommerce.product.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

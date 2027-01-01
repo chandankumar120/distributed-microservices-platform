@@ -1,29 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  jakarta.validation.ConstraintViolationException
- *  jakarta.validation.Valid
- *  org.springframework.data.domain.Page
- *  org.springframework.data.domain.Pageable
- *  org.springframework.http.HttpStatus
- *  org.springframework.http.HttpStatusCode
- *  org.springframework.http.ResponseEntity
- *  org.springframework.web.bind.MethodArgumentNotValidException
- *  org.springframework.web.bind.annotation.ExceptionHandler
- *  org.springframework.web.bind.annotation.GetMapping
- *  org.springframework.web.bind.annotation.PathVariable
- *  org.springframework.web.bind.annotation.PostMapping
- *  org.springframework.web.bind.annotation.PutMapping
- *  org.springframework.web.bind.annotation.RequestBody
- *  org.springframework.web.bind.annotation.RequestMapping
- *  org.springframework.web.bind.annotation.RequestParam
- *  org.springframework.web.bind.annotation.RestController
- */
-package com.example.product.controller;
+package com.ecommerce.product.controller;
 
-import com.example.product.model.Product;
-import com.example.product.service.ProductService;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import java.util.HashMap;
@@ -31,7 +7,6 @@ import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -43,6 +18,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.ecommerce.product.model.Product;
+import com.ecommerce.product.service.ProductService;
 
 @RestController
 @RequestMapping(value={"/api/products"})
@@ -61,20 +39,20 @@ public class ProductController {
     @GetMapping(value={"/{id}"})
     public ResponseEntity<Product> getProductById(@PathVariable Long id) {
         Product product = this.productService.getProductById(id);
-        return ResponseEntity.ok((Object)product);
+        return new ResponseEntity<>(product, HttpStatus.OK);
     }
 
     @PostMapping
     public ResponseEntity<Product> addProduct(@Valid @RequestBody Product product) {
         Product savedProduct = this.productService.saveProduct(product);
-        return new ResponseEntity((Object)savedProduct, (HttpStatusCode)HttpStatus.CREATED);
+        return new ResponseEntity<>(savedProduct, HttpStatus.CREATED);
     }
 
     @PutMapping(value={"/{id}"})
     public ResponseEntity<Product> updateProduct(@PathVariable Long id, @Valid @RequestBody Product product) {
         product.setId(id);
         Product updatedProduct = this.productService.updateProduct(id, product);
-        return new ResponseEntity((Object)updatedProduct, (HttpStatusCode)HttpStatus.OK);
+        return new ResponseEntity<>(updatedProduct, HttpStatus.OK);
     }
 
     @PutMapping(value={"/{productId}/quantity"})
@@ -84,7 +62,7 @@ public class ProductController {
         updateResponse.put("updated", true);
         updateResponse.put("amount", updatedAmount);
         updateResponse.put("message", "Product Quantity successfully updated");
-        return new ResponseEntity(updateResponse, (HttpStatusCode)HttpStatus.OK);
+        return new ResponseEntity<>(updateResponse, HttpStatus.OK);
     }
 
     @GetMapping(value={"/{productId}/reserveQuantity/{amount}"})
@@ -94,38 +72,38 @@ public class ProductController {
     }
 
     @GetMapping(value={"/{productId}/releaseQuantity/{amount}"})
-    public ResponseEntity<Map<String, Object>> releaseQuantity(@PathVariable Long productId, @PathVariable Long amount) {
+    public ResponseEntity<Map<String, Boolean>> releaseQuantity(@PathVariable Long productId, @PathVariable Long amount) {
         boolean isReleased = this.productService.releaseQuantity(productId, amount);
-        HashMap<String, Boolean> updateResponse = new HashMap<String, Boolean>();
+        Map<String, Boolean> updateResponse = new HashMap<>();
         updateResponse.put("success", isReleased);
-        return new ResponseEntity(updateResponse, (HttpStatusCode)HttpStatus.OK);
+        return new ResponseEntity<>(updateResponse, HttpStatus.OK);
     }
 
     @ExceptionHandler(value={MethodArgumentNotValidException.class})
     public ResponseEntity<Map<String, Object>> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        HashMap fieldErrors = new HashMap();
+        Map<String, String> fieldErrors = new HashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(error -> fieldErrors.put(error.getField(), error.getDefaultMessage()));
         HashMap<String, Object> response = new HashMap<String, Object>();
         response.put("status", HttpStatus.BAD_REQUEST.value());
         response.put("error", "Validation Failed");
         response.put("errors", fieldErrors);
-        return new ResponseEntity(response, (HttpStatusCode)HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(value={ConstraintViolationException.class})
     public ResponseEntity<Map<String, Object>> handleConstraintViolation(ConstraintViolationException ex) {
-        HashMap fieldErrors = new HashMap();
+        Map<String, String> fieldErrors = new HashMap<>();
         ex.getConstraintViolations().forEach(violation -> fieldErrors.put(violation.getPropertyPath().toString(), violation.getMessage()));
         HashMap<String, Object> response = new HashMap<String, Object>();
         response.put("status", HttpStatus.BAD_REQUEST.value());
         response.put("error", "Validation Failed");
         response.put("errors", fieldErrors);
-        return new ResponseEntity(response, (HttpStatusCode)HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(value={RuntimeException.class})
     public ResponseEntity<String> handleNotFound(RuntimeException ex) {
-        return new ResponseEntity((Object)ex.getMessage(), (HttpStatusCode)HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
     }
 }
 

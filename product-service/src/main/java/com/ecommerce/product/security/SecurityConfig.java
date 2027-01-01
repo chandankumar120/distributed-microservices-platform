@@ -18,11 +18,8 @@
  *  org.springframework.web.cors.CorsConfigurationSource
  *  org.springframework.web.cors.UrlBasedCorsConfigurationSource
  */
-package com.example.product.security;
+package com.ecommerce.product.security;
 
-import com.example.product.security.ApiKeyAuthFilter;
-import com.example.product.security.AuthorizationRules;
-import com.example.product.security.JwtAuthenticationFilter;
 import jakarta.servlet.Filter;
 import java.time.Instant;
 import java.util.List;
@@ -40,6 +37,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import com.ecommerce.product.security.ApiKeyAuthFilter;
+import com.ecommerce.product.security.AuthorizationRules;
+import com.ecommerce.product.security.JwtAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity

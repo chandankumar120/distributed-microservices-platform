@@ -1,24 +1,5 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  jakarta.persistence.CascadeType
- *  jakarta.persistence.Column
- *  jakarta.persistence.Entity
- *  jakarta.persistence.GeneratedValue
- *  jakarta.persistence.GenerationType
- *  jakarta.persistence.Id
- *  jakarta.persistence.MapKey
- *  jakarta.persistence.OneToMany
- *  jakarta.persistence.PrePersist
- *  jakarta.persistence.PreUpdate
- *  jakarta.persistence.Table
- *  jakarta.validation.constraints.NotEmpty
- */
-package com.example.product.model;
+package com.ecommerce.product.model;
 
-import com.example.product.model.ProductCategories;
-import com.example.product.model.ProductDescriptions;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -39,38 +20,45 @@ import java.util.List;
 import java.util.Map;
 
 @Entity
-@Table(name="products")
+@Table(name = "products")
 public class Product {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(nullable=false)
+
+    @Column(length = 1, nullable = false)
+    private String status = "A";
+
+    @Column(nullable = false)
     private Long quantity = 0L;
-    @Column(nullable=false, precision=10, scale=2)
+
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price = BigDecimal.ZERO;
-    @Column(length=1, nullable=false)
-    private Character status = Character.valueOf('A');
-    @Column(nullable=false, updatable=false)
-    private Long createdAt;
-    @Column(nullable=false)
-    private Long updatedAt;
-    @NotEmpty(message="Categories cannot be blank")
-    @OneToMany(mappedBy="product", cascade={CascadeType.ALL}, orphanRemoval=true)
-    private @NotEmpty(message="Categories cannot be blank") List<ProductCategories> productCategories = new ArrayList<ProductCategories>();
-    @OneToMany(mappedBy="product", cascade={CascadeType.ALL}, orphanRemoval=true)
-    @MapKey(name="langCode")
+
+    @Column(nullable = false, updatable = false, length = 22)
+    private String createdAt;
+
+    @Column(nullable = false, length = 22)
+    private String updatedAt;
+
+    @NotEmpty(message = "Categories cannot be blank")
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    List<ProductCategories> productCategories = new ArrayList<ProductCategories>();
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    @MapKey(name = "langCode")
     private Map<String, ProductDescriptions> productDescriptions = new HashMap<String, ProductDescriptions>();
 
     @PrePersist
     protected void onCreate() {
         long timestamp = Instant.now().getEpochSecond();
-        this.createdAt = timestamp;
-        this.updatedAt = timestamp;
+        this.createdAt = String.valueOf(timestamp);
+        this.updatedAt = String.valueOf(timestamp);
     }
 
     @PreUpdate
     protected void onUpdate() {
-        this.updatedAt = Instant.now().getEpochSecond();
+        this.updatedAt = String.valueOf(Instant.now().getEpochSecond());
     }
 
     public Map<String, ProductDescriptions> getProductDescriptions() {
@@ -81,9 +69,9 @@ public class Product {
         this.productDescriptions.clear();
         if (productDescriptions != null) {
             productDescriptions.forEach((lang, desc) -> {
-                desc.setLangCode((String)lang);
+                desc.setLangCode((String) lang);
                 desc.setProduct(this);
-                this.productDescriptions.put((String)lang, (ProductDescriptions)desc);
+                this.productDescriptions.put((String) lang, (ProductDescriptions) desc);
             });
         }
     }
@@ -112,27 +100,27 @@ public class Product {
         this.quantity = quantity;
     }
 
-    public Character getStatus() {
+    public String getStatus() {
         return this.status;
     }
 
-    public void setStatus(Character status) {
+    public void setStatus(String status) {
         this.status = status;
     }
 
-    public Long getCreatedAt() {
+    public String getCreatedAt() {
         return this.createdAt;
     }
 
-    public void setCreatedAt(Long createdAt) {
+    public void setCreatedAt(String createdAt) {
         this.createdAt = createdAt;
     }
 
-    public Long getUpdatedAt() {
+    public String getUpdatedAt() {
         return this.updatedAt;
     }
 
-    public void setUpdatedAt(Long updatedAt) {
+    public void setUpdatedAt(String updatedAt) {
         this.updatedAt = updatedAt;
     }
 
@@ -150,4 +138,3 @@ public class Product {
         }
     }
 }
-
