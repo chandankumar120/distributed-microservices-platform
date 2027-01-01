@@ -11,24 +11,29 @@ import org.springframework.data.repository.query.Param;
 
 import com.ecommerce.product.model.Product;
 
-public interface ProductRepository
-extends JpaRepository<Product, Long>,
-JpaSpecificationExecutor<Product> {
+public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
     public Page<Product> findByStatusAndPriceLessThanEqual(Character var1, BigDecimal var2, Pageable var3);
 
     @Modifying
-    @Query(value="    UPDATE Product p SET p.quantity = :amount\n    WHERE p.id = :productId\n")
-    public Long updateProductAmount(@Param(value="productId") Long var1, @Param(value="amount") Long var2);
+    @Query("""
+            UPDATE Product p SET p.quantity = :amount  WHERE p.id = :productId
+            """)
+    public Long updateProductAmount(@Param(value = "productId") Long productId, @Param(value = "amount") Long amount);
 
     @Modifying
-    @Query(value="    UPDATE Product p SET p.quantity = p.quantity - :amount\n    WHERE p.id = :productId AND p.quantity >= :amount\n")
-    public int reserveQuantity(@Param(value="productId") Long var1, @Param(value="amount") Long var2);
+    @Query("""
+            UPDATE Product p SET p.quantity = p.quantity - :amount WHERE p.id = :productId AND p.quantity >= :amount
+            """)
+    public int reserveQuantity(@Param(value = "productId") Long productId, @Param(value = "amount") Long amount);
 
     @Modifying
-    @Query(value="    UPDATE Product p SET p.quantity = p.quantity + :amount\n    WHERE p.id = :productId\n")
-    public int releaseQuantity(@Param(value="productId") Long var1, @Param(value="amount") Long var2);
+    @Query("""
+            UPDATE Product p SET p.quantity = p.quantity + :amount WHERE p.id = :productId
+            """)
+    public int releaseQuantity(@Param(value = "productId") Long productId, @Param(value = "amount") Long amount);
 
-    @Query(value="SELECT p.quantity FROM Product p WHERE p.id = :productId")
-    public Long findQuantityById(@Param(value="productId") Long var1);
+    // @Query(value = "SELECT p.quantity FROM Product p WHERE p.id = :productId")
+    // public Long findQuantityById(@Param(value = "productId") Long var1);
+
+    // Integer findQuantityById(Long id);
 }
-

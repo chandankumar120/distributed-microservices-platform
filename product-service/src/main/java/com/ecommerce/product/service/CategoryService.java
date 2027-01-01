@@ -29,6 +29,7 @@ public class CategoryService {
     }
 
     public Category updateCategoryById(Long id, Category categoryData) {
+        categoryData.setId(id);
         return categoryRepository.save(categoryData);
     }
 
