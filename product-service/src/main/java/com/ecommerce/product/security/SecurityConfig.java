@@ -1,28 +1,7 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  jakarta.servlet.Filter
- *  org.springframework.context.annotation.Bean
- *  org.springframework.context.annotation.Configuration
- *  org.springframework.security.authentication.AuthenticationManager
- *  org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration
- *  org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
- *  org.springframework.security.config.annotation.web.builders.HttpSecurity
- *  org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
- *  org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer$AuthorizedUrl
- *  org.springframework.security.config.http.SessionCreationPolicy
- *  org.springframework.security.web.SecurityFilterChain
- *  org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
- *  org.springframework.web.cors.CorsConfiguration
- *  org.springframework.web.cors.CorsConfigurationSource
- *  org.springframework.web.cors.UrlBasedCorsConfigurationSource
- */
 package com.ecommerce.product.security;
 
-import jakarta.servlet.Filter;
-import java.time.Instant;
 import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -30,43 +9,66 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import com.ecommerce.product.security.ApiKeyAuthFilter;
-import com.ecommerce.product.security.AuthorizationRules;
-import com.ecommerce.product.security.JwtAuthenticationFilter;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthFilter, ApiKeyAuthFilter apiKeyAuthFilter) throws Exception {
-        http.cors(cors -> cors.configurationSource(this.corsConfigurationSource())).csrf(csrf -> csrf.disable()).sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).authorizeHttpRequests(auth -> {
-            AuthorizationRules.configureApiProductsRules(auth);
-            AuthorizationRules.configureApiCategoriesRules(auth);
-            ((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)auth.anyRequest()).authenticated();
-        }).exceptionHandling(ex -> ex.accessDeniedHandler((request, response, accessDeniedException) -> {
-            response.setContentType("application/json");
-            response.setStatus(403);
-            response.getWriter().write("{\n    \"timestamp\": \"%s\",\n    \"status\": 403,\n    \"error\": \"Forbidden\",\n    \"message\": \"Access Denied: You do not have permission to access this resource\",\n    \"path\": \"%s\"\n}\n".formatted(Instant.now(), request.getRequestURI()));
-        }).authenticationEntryPoint((request, response, authException) -> {
-            response.setContentType("application/json");
-            response.setStatus(401);
-            response.getWriter().write("{\n    \"timestamp\": \"%s\",\n    \"status\": 401,\n    \"error\": \"Unauthorized\",\n    \"message\": \"Invalid or missing Bearer token.\",\n    \"path\": \"%s\"\n}\n".formatted(Instant.now(), request.getRequestURI()));
-        })).addFilterBefore((Filter)jwtAuthFilter, UsernamePasswordAuthenticationFilter.class).addFilterBefore((Filter)apiKeyAuthFilter, UsernamePasswordAuthenticationFilter.class);
-        return (SecurityFilterChain)http.build();
-    }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthFilter,
+            ApiKeyAuthFilter apiKeyAuthFilter)
+            throws Exception {
+        http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/error").permitAll()
+                        .requestMatchers("/**/register", "/**/login").hasRole("GUEST")
+                        .requestMatchers("/api/users/**").hasRole("GUEST")
+                        .anyRequest().authenticated())
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setContentType("application/json");
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.getWriter().write("""
+                                    {
+                                        "timestamp": "%s",
+                                        "status": 401,
+                                        "error": "Unauthorized",
+                                        "message": "Authentication failed: Token is missing or invalid",
+                                        "path": "%s"
+                                    }
+                                    """.formatted(java.time.Instant.now(), request.getRequestURI()));
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setContentType("application/json");
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.getWriter().write("""
+                                    {
+                                        "timestamp": "%s",
+                                        "status": 403,
+                                        "error": "Forbidden",
+                                        "message": "Access Denied: You do not have permission to access this resource",
+                                        "path": "%s"
+                                    }
+                                    """.formatted(java.time.Instant.now(), request.getRequestURI()));
+                        }))
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(apiKeyAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
     }
 
     @Bean
@@ -75,10 +77,20 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(List.of("http://localhost:4200"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
-        configuration.setAllowCredentials(Boolean.valueOf(true));
+        configuration.setAllowCredentials(true);
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
     }
-}
 
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
+}
